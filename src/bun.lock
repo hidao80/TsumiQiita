@@ -27,7 +27,7 @@
         "highlight.js": "^11.12.0",
         "markdown-it": "^15.0.3",
         "markdown-it-checkbox": "^1.1.0",
-        "material-symbols": "^0.49.0",
+        "material-symbols": "^0.50.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "tailwindcss": "^4.3.5",
@@ -710,7 +710,7 @@
 
     "markdown-it-checkbox": ["markdown-it-checkbox@1.1.0", "", { "dependencies": { "underscore": "^1.8.2" } }, "sha512-NkZVjnXo5G+cLNdi7DPZxICypBuxFE9F8sx3YGMZn+Cfizr8EZ/1TFUKl7ZnefF6cr1aFHbnQ5iA3rc4cp7EyA=="],
 
-    "material-symbols": ["material-symbols@0.49.0", "", {}, "sha512-3yFCfEA1+gZPsTJYXWbEmNgxvm0pFpXuVIyUMJzjajMGpZ5vOTPan4p8VO1x0pIAE2fPmf/N9ZZuGiFfTyLF3Q=="],
+    "material-symbols": ["material-symbols@0.50.0", "", {}, "sha512-JLw3iFGJrlgSmeH3IEsBxkB254KnaQijCDeFSEVkT/hTJr+MKYfSrm4iVLvMggTYnZdPZSyjr912Lq5frLu4eA=="],
 
     "mdurl": ["mdurl@2.1.0", "", {}, "sha512-1+HBaOx0zi/dQWht8rNv9MYf9qqpqL/kxI0hXImU6Y547zM6Sni8BQibt7ifgMcYtQg41ao3Ivd6cnSM86inpg=="],
 
