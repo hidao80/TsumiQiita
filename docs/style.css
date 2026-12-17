@@ -187,24 +187,28 @@ table.header-fields td:nth-child(-n + 3) {
   overflow-x: auto;
 }
 
+/* コピーボタンはコードブロックの右上に重ねる */
 .code-row {
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
 }
 .code-row pre {
   flex: 1;
   min-width: 0;
   overflow-x: auto;
+  /* ボタンと1行目のテキストが重ならないよう右側を空ける */
+  padding-right: 3.5rem;
 }
 .copy-btn {
-  flex-shrink: 0;
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 2.25rem;
   height: 2.25rem;
-  margin-top: 0.25rem;
   padding: 0;
   border: 1px solid var(--pico-muted-border-color);
   border-radius: var(--pico-border-radius);
@@ -215,6 +219,8 @@ table.header-fields td:nth-child(-n + 3) {
 .copy-btn:hover {
   background: var(--pico-secondary-background);
 }
+/* Pico は [hidden] を display:none !important にするため、hidden 属性ではなくクラスで切り替える */
+.copy-btn .icon-check,
 .copy-btn.copied .icon-copy {
   display: none;
 }

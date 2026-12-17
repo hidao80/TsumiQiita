@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var LANGS = ["en", "ja", "zh", "es", "ru"];
+  var LANGS = ["en", "ja", "zh", "es", "ru", "de"];
   var STORAGE_KEY = "tsumiqiita-lang";
 
   var META = {
@@ -24,6 +24,10 @@
     ru: {
       title: "TsumiQiita - Храните черновики Qiita локально",
       description: "Настольное приложение на Tauri для публикации файлов Markdown в Qiita. Предпросмотр в реальном времени, автосохранение, теги и записи с ограниченным доступом. Работает на Windows / macOS / Linux."
+    },
+    de: {
+      title: "TsumiQiita - Qiita-Entwürfe lokal sammeln",
+      description: "Eine Tauri-Desktop-App zum Veröffentlichen von Markdown-Dateien auf Qiita. Echtzeit-Vorschau, automatisches Speichern, Tags und Beiträge mit eingeschränkter Freigabe. Läuft unter Windows / macOS / Linux."
     }
   };
 

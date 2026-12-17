@@ -86,7 +86,7 @@ bun run test:e2e   # デバッグビルドを作り、WebdriverIO + tauri-driver
 
 ## セキュリティ対策
 
-アプリが対応している範囲は次のとおり。変更したら`docs/README.md`・`docs/INSTALL.md`・`docs/index.html`（5言語）・`docs/llms.txt`の記載も揃える。
+アプリが対応している範囲は次のとおり。変更したら`docs/README.md`・`docs/INSTALL.md`・`docs/index.html`（6言語）・`docs/llms.txt`の記載も揃える。
 
 - APIトークンはOSの資格情報ストア（`keyring`）に保存し、設定ファイルに書かない。
 - Qiita APIはRust側から`https://qiita.com/api/v2`だけを呼ぶ。トークン保存時に`GET /api/v2/authenticated_user`で確認する。
