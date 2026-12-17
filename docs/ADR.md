@@ -145,6 +145,8 @@
 
 **Consequences**: このLPと画像一式は、後の [ADR-0013](#adr-0013-プロジェクトドキュメントを-docs-配下に集約し-github-pages-公開構成に移行) で `docs/` 配下へ移動されている。バッジの更新はバージョンアップ時に手動同期が必要な運用になっている。
 
+**Update-001 (2026-12-17, `a3413b5`)**: LPは`c74d8db`（2026-08-16）で`multilanguagejs`（CDN）による5言語（en/ja/zh/es/ru）切替とコマンドのコピーボタンを備え、`main.js`を縮小した`main.min.js`を読み込んでいた。これを次のように改めた。ドイツ語（de）を加えて6言語にする（`AGENTS.md`のセキュリティ記載の同期先も「6言語」に修正）。ビルド手順なしで読めるよう`main.min.js`を削除して`main.js`を直接読み込む（縮小版との二重管理もなくなる）。CDNの`multilanguagejs@2.0.1`にSRI（`integrity`・`crossorigin`）を付けて改ざんを検知する（版を上げるたびにハッシュの更新が必要）。コピーボタンは、チェックマークのSVGに付けた`hidden`属性がPicoの`[hidden]{display:none!important}`に負けて表示されなかったため、表示の切替をクラスに改め、コードブロックの右上に重ねる配置にした。あわせてテーマ・表示モード切替の機能カードを追加した。
+
 ## ADR-0013: プロジェクトドキュメントを docs/ 配下に集約し GitHub Pages 公開構成に移行
 
 - **Status**: Accepted
@@ -299,9 +301,11 @@
 
 **Consequences**: `bun audit`の指摘は解消するが、上書きした版は依存元が想定する範囲の外になる。依存元の更新を追い、外せる時点で外す保守作業が残る。
 
+**Update-001 (2026-12-17, `eb91afa`)**: 同じ方針で`css-what`を`^8.1.0`に上書きした。E2E用の`webdriverio` → `cheerio` 1.2.0 → `cheerio-select` 2.1.0・`css-select` 5.2.2が脆弱な版（GHSA-4x64-245j-54h4、GHSA-2xp8-p559-r942、GHSA-9j36-46c5-8qff）を`^6.1.0`で範囲指定しており、修正版は8.1.0のみのため`bun audit fix`では上げられなかった。上流の対応を待ってアラートを開いたままにする案（[ADR-0027](#adr-0027-修正版に上げられないglibの脆弱性アラートは開いたまま記録する)と同じ扱い）も検討したが、上書きを選んだ。8系はESMのみ・Node 20.19.0以上で、6系を想定する`css-select` 5系との組み合わせになる。E2Eで動くことはコミットからは確認できない（**Speculative**、未検証）。`cheerio-select`（または`cheerio`）が`css-what@^8.1.0`を範囲に含めたら外す。
+
 ## ADR-0027: 修正版に上げられないglibの脆弱性アラートは開いたまま記録する
 
-- **Status**: Accepted
+- **Status**: Deprecated（Update-001で解消）
 - **Date**: 2026-11-06（`f43f103`、21:00の判断記録）
 
 **Context**: Dependabot alert #23（Rustの`glib` 0.18.5、GHSA-wrw7-89jp-8q8g、`VariantStrIter`の不健全性）が出た。`glib`はLinux用のGTK3部分（`wry` → `webkit2gtk` 2.0 → `gtk` 0.18）から入り、最新のTauri 2.12.5・wry 0.57.1でも0.18のため、修正版の0.20に上げられない。このアプリのコードと依存クレートは`VariantStrIter`を使っていない（`~/.cargo/registry`を検索して確認）。
@@ -309,6 +313,8 @@
 **Decision**: アラートを却下せず開いたままにし、理由と解消条件を`AGENTS.md`に記録する。Tauri（wry）がgtk-rs 0.20以降に移ったら`cargo update`で解消する。
 
 **Consequences**: 未解消のアラートが残り続けるが、却下と違い、上流の更新で解消できる状態になったことに気づきやすい。
+
+**Update-001 (2026-12-17, `1d30f24`, `eb91afa`)**: Tauri 2.13への更新（[ADR-0029](#adr-0029-tauriのnpmパッケージとrustクレートのマイナー版を揃えrust-versionを依存の要件に合わせる)）で`wry` 0.58.2 → `webkit2gtk` 3.1.0 → `gtk` 0.19.0となり、`glib`が修正版より新しい0.22.11に上がって解消条件を満たした。`AGENTS.md`から記録を削除した。GitHub上でアラートが閉じたかはコミットからは確認できない（**Speculative**、未検証）。
 
 ## ADR-0028: CIの同時実行と時間切れを制御し、Dependabotにcooldownを設ける
 
@@ -325,12 +331,24 @@
 
 **Consequences**: 古いPRの実行がCIの枠を使い続けなくなり、masterでは壊れたコミットをCI結果から特定できる。`cleanup`ジョブは、時間切れのジョブの結果が`cancelled`になることを前提にしている（**Speculative**、未検証）。`cooldown`はセキュリティ更新に効かないため、公開から7日未満の修正版へのセキュリティ更新はbunに拒否されうる（7日たってから再実行する）。`timeout-minutes`を付けた理由（暴走したジョブによる実行時間の消費を防ぐ）はコミットにも判断記録にも書かれておらず推測である（**Speculative**）。concurrencyの設定は4つのワークフローに重複しているが、統合は見送った。
 
+## ADR-0029: TauriのnpmパッケージとRustクレートのマイナー版を揃え、rust-versionを依存の要件に合わせる
+
+- **Status**: Accepted
+- **Date**: 2026-12-17（`1d30f24`）
+
+**Context**: Dependabotが`@tauri-apps/api`・`@tauri-apps/cli`を2.13.0に上げた（`a07fb3f`, `518fdf9`）一方、Rust側の`tauri`は2.12.7のままだった。Tauri CLIはnpmパッケージとRustクレートのメジャー・マイナー版が違うとビルドを止めるため、`tauri build`（E2E・リリース）が失敗した。Rust側を上げると`tauri-plugin-dialog` 2.9.0・`tauri-plugin-fs` 2.8.0がRust 1.94以上を要求し、`Cargo.toml`の`rust-version = "1.90"`が実態と合わなくなった。
+
+**Decision**: `Cargo.toml`で`tauri`を`2.13.0`、`tauri-build`を`2.8.0`に上げる。下限は、Dependabotの`cargo`の`cooldown`（7日、[ADR-0028](#adr-0028-ciの同時実行と時間切れを制御しdependabotにcooldownを設ける)）を過ぎた版にした（`Cargo.lock`では2.13.1・2.8.1に解決）。`rust-version`を`1.94`に上げる。
+
+**Consequences**: `wry`が0.58系（gtk-rs 0.19/0.22系）に移り、[ADR-0027](#adr-0027-修正版に上げられないglibの脆弱性アラートは開いたまま記録する)の`glib`アラートも解消した。Rust 1.94未満ではビルドできない（CIは`stable`のため影響なし）。npm側とRust側のTauriは別々のエコシステムのDependabotが更新するため、片方だけが上がると同じ失敗が再発しうる。
+
 ---
 
 ## 観察事項（決定ではないが留意すべきパターン）
 
 - **ライセンスファイル名の変更**（`1710900`、2026-08-16）: `LICENSE.md`を`LICENSE`に改名した。ADR-0003の「`LICENSE.md`」はこの時点より前の名称。
 - **ADRの対象外とした判断記録**: 表示テーマ切替（19:40）、ソーシャルプレビュー画像（20:00）、ドキュメントへのセキュリティ対策の記載（19:50）は、アプリの構成に関わらないためADRにしていない。
+- **Viteのチャンクサイズ警告の上限**（`6681579`、2026-12-17）: 画面をアプリに同梱してローカルから読み込むため、Web向けの既定値（500kB）を`chunkSizeWarningLimit: 2048`に上げた（当時のバンドルは約1.7MB）。`import()`によるコード分割は見送った。ビルド設定の調整でありADRにしていない。
 
 - **開発が断続的**: 2018-11-23〜2020-03-03、2020-03-04〜2025-07-01 の2回、長期間コミットが止まっている。個人開発（コミット者は一貫して `hidao80`）による低頻度メンテナンスが実態であり、今後も依存更新の定期チェック（例: Dependabot設定、`npm audit` のCI組み込み）が望ましい。
 - **CI設定**（`sideci.yml`, `lint_yml/.jshintrc`）は2018年に導入されたまま現存しているが、直近のコミット履歴からは実際に稼働しているか確認できていない。稼働確認は本ADRのスコープ外。→ 2026-11-06に削除し、GitHub Actionsへ置き換えた（`9f663cf`, `967d0eb`、[ADR-0024](#adr-0024-github-actionsでlinttestbuildauditを実行しdependabotで依存を更新する)）。
