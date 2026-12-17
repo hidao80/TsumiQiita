@@ -16,5 +16,7 @@ export default defineConfig({
   build: {
     outDir: '../dist',
     emptyOutDir: true,
+    // アプリに同梱してローカルから読み込むため、Web向けの既定値（500kB）では警告しない（現状は約1.7MB）
+    chunkSizeWarningLimit: 2048,
   },
 });
