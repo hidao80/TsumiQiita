@@ -1,6 +1,11 @@
 :root {
   --pico-font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
 }
+/* 日本語フォントのキリル文字は全角幅で等幅に見えるため、ロシア語では欧文フォントを先に指定する
+   （system-ui は日本語環境で Yu Gothic UI になりうるため使わない） */
+:root:lang(ru) {
+  --pico-font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
 
 .navbar {
   position: sticky;
