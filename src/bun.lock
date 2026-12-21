@@ -6,7 +6,7 @@
       "name": "tsumiqiita",
       "devDependencies": {
         "@biomejs/biome": "^2.6.10",
-        "@fontsource/noto-sans-jp": "^5.3.1",
+        "@fontsource/noto-sans-jp": "^5.3.2",
         "@tailwindcss/vite": "^4.3.5",
         "@tauri-apps/api": "^2.13.0",
         "@tauri-apps/cli": "^2.13.0",
@@ -121,7 +121,7 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
-    "@fontsource/noto-sans-jp": ["@fontsource/noto-sans-jp@5.3.1", "", {}, "sha512-9NNBB/M9PextLYVXGSfIaLZsPnrt5UDw8g2B6T0M775H2yb/oekApSjuS1XKOP7FPcMMEnTavR5rJGDM66qKtA=="],
+    "@fontsource/noto-sans-jp": ["@fontsource/noto-sans-jp@5.3.2", "", {}, "sha512-u0L7ctzYPVNcNXSgnclPMaf/VTTmT5bE4FucRZFpQKnezCx9Q2HNFBgMGy6U6FfYkxdymu5WWstp3dxicyRsnA=="],
 
     "@inquirer/ansi": ["@inquirer/ansi@2.0.10", "", {}, "sha512-dwrc+1aqVZpHNkNDswXGtn1typ+Pxpo5FHZRyBw1le7onEJUkPUkYOY1FIFC1LvFMYUqqLuWBwElhAmencL7MQ=="],
 
