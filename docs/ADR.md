@@ -303,6 +303,8 @@
 
 **Update-001 (2026-12-17, `eb91afa`)**: 同じ方針で`css-what`を`^8.1.0`に上書きした。E2E用の`webdriverio` → `cheerio` 1.2.0 → `cheerio-select` 2.1.0・`css-select` 5.2.2が脆弱な版（GHSA-4x64-245j-54h4、GHSA-2xp8-p559-r942、GHSA-9j36-46c5-8qff）を`^6.1.0`で範囲指定しており、修正版は8.1.0のみのため`bun audit fix`では上げられなかった。上流の対応を待ってアラートを開いたままにする案（[ADR-0027](#adr-0027-修正版に上げられないglibの脆弱性アラートは開いたまま記録する)と同じ扱い）も検討したが、上書きを選んだ。8系はESMのみ・Node 20.19.0以上で、6系を想定する`css-select` 5系との組み合わせになる。E2Eで動くことはコミットからは確認できない（**Speculative**、未検証）。`cheerio-select`（または`cheerio`）が`css-what@^8.1.0`を範囲に含めたら外す。
 
+**Update-002 (2026-12-26)**: 同じ方針で`domutils`を`4.1.2`（固定）、`parse5`を`^8.1.1`に上書きした。E2E用の`webdriverio` → `cheerio` 1.2.0とその依存が、脆弱な版の`domutils`（GHSA-42h4-gpjh-8xhf、GHSA-67qx-9g9r-35qrなど6件、4.0.2以下）を3系で、`parse5`（GHSA-wp8c-jm64-5g84、8.1.1未満）を7系で範囲指定しているため。`dependencies`に直接追加する方法は、`cheerio`配下に古い版が残り解消にならないため採らなかった。`domutils`は上書きだけだと、4系で消えた`isTag`などを使う`cheerio`のセレクターが`adapter.isTag is not a function`で失敗する。そのため再エクスポートを1行で戻すパッチ（`src/patches/domutils@4.1.2.patch`、`patchedDependencies`）を当てた。パッチは版に紐づくので版を固定し、上げるときはパッチも作り直す。`bun audit`の指摘は0件になり、E2Eは成功した。E2Eは`cheerio`のHTML解析を通らないため、セレクター17項目と解析・出力・ストリーム13項目を別のスクリプトで試し、`domutils`・`parse5`の上書き前と結果が同じことを確認した（`css-what`は8.1.0に上書きした状態）。`cheerio`とその依存が`domutils@^4.1.0`・`parse5@^8.1.1`を範囲に含めたら、それぞれの上書き（`domutils`はパッチも）を外す。
+
 ## ADR-0027: 修正版に上げられないglibの脆弱性アラートは開いたまま記録する
 
 - **Status**: Deprecated（Update-001で解消）

@@ -1,6 +1,6 @@
 {
   "name": "tsumiqiita",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "MarkdownファイルをQiitaに投稿するTauri製デスクトップアプリです。",
   "scripts": {
     "dev": "tauri dev",
@@ -59,7 +59,12 @@
   },
   "overrides": {
     "css-what": "^8.1.0",
+    "domutils": "4.1.2",
     "glob": "^14.0.2",
-    "minimatch": "^11.0.1"
+    "minimatch": "^11.0.1",
+    "parse5": "^8.1.1"
+  },
+  "patchedDependencies": {
+    "domutils@4.1.2": "patches/domutils@4.1.2.patch"
   }
 }

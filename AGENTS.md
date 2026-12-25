@@ -59,6 +59,8 @@ bun run test:e2e   # デバッグビルドを作り、WebdriverIO + tauri-driver
 - 画面はViteでバンドルされるため、JSの依存パッケージは`devDependencies`に置く。
 - `package.json`の`overrides`で`glob`（^14.0.2）と`minimatch`（^11.0.1）を上書きしている。E2E用の`@wdio/config` 10.1.0と`mocha` 12.0.3が脆弱な版（GHSA-3g3m-2fjr-6pw4、GHSA-g3hv-75wg-m249）を範囲指定しているため。両パッケージが修正版を範囲に含めたら`overrides`を外す。
 - `package.json`の`overrides`で`css-what`（^8.1.0）も上書きしている。E2E用の`webdriverio` → `cheerio` 1.2.0 → `cheerio-select` 2.1.0・`css-select` 5.2.2が脆弱な版（GHSA-4x64-245j-54h4、GHSA-2xp8-p559-r942、GHSA-9j36-46c5-8qff）を`^6.1.0`で範囲指定しており、修正版は8.1.0のみのため。8系はESMのみ・Node 20.19.0以上。`cheerio-select`（または`cheerio`）が`css-what@^8.1.0`を範囲に含めたら`overrides`を外す。
+- `package.json`の`overrides`で`domutils`（4.1.2に固定）も上書きし、`src/patches/domutils@4.1.2.patch`（`patchedDependencies`）を当てている。E2E用の`webdriverio` → `cheerio` 1.2.0とその依存（`cheerio-select`・`css-select`・`htmlparser2`）が脆弱な版（GHSA-42h4-gpjh-8xhf、GHSA-67qx-9g9r-35qrなど6件、4.0.2以下）を3系で範囲指定しており、3系の修正版がないため。4系で消えた`isTag`などの再エクスポートをパッチで戻しており、外すと`cheerio`のセレクターが`adapter.isTag is not a function`で失敗する。パッチは版に紐づくため、版を上げるときはパッチも作り直す。`cheerio`とその依存が`domutils@^4.1.0`を範囲に含めたら`overrides`とパッチを外す。
+- `package.json`の`overrides`で`parse5`（^8.1.1）も上書きしている。E2E用の`webdriverio` → `cheerio` 1.2.0とその依存（`parse5-htmlparser2-tree-adapter`・`parse5-parser-stream`）が脆弱な版（GHSA-wp8c-jm64-5g84、8.1.1未満）を7系で範囲指定しているため。これらが`parse5@^8.1.1`を範囲に含めたら`overrides`を外す。
 - Rustは `cargo fmt` と `cargo clippy --all-targets -- -D warnings` が通ること（CIで確認）。
 
 ## コーディングスタイル
