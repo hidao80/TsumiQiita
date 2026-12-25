@@ -12,9 +12,7 @@ export interface ApiError {
 
 /** Qiita投稿結果。networkErrorは通信自体が失敗した場合。id/urlはレスポンスが想定外の形式なら省略 */
 export type PostResult =
-  | { ok: true; status: number; id?: string; url?: string }
-  | ({ ok: false } & ApiError)
-  | { networkError: true };
+  { ok: true; status: number; id?: string; url?: string } | ({ ok: false } & ApiError) | { networkError: true };
 
 /** トークン確認結果 */
 export type VerifyTokenResult = { ok: true; userId: string } | ({ ok: false } & ApiError) | { networkError: true };
