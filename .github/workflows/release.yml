@@ -1,7 +1,5 @@
 name: Release
 
-# バージョンタグ（例: 1.8.3。既存のタグと同じく v は付けない）をpushすると、各OS向けにビルドしてGitHub Releasesの下書きを作る。
-# 下書きの内容を確認してから、GitHub上で「Publish release」を押して公開する。
 on:
   push:
     tags: ['[0-9]+.[0-9]+.[0-9]+']
@@ -9,15 +7,16 @@ on:
 permissions:
   contents: read
 
-# 同じタグのリリースは並行させず、実行中のものは取り消さない。
-# ただし待機中の実行は、さらに新しい実行が来るとGitHubが取り消す（待機できるのは1件まで）。
-# 時間切れ（timeout-minutes）などで取り消されたときは、下の cleanup ジョブが作りかけの下書きを消す
+# 同じタグのリリースは並行させず、実行中のものは取り消さない
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
   release:
+    needs: test
     strategy:
       fail-fast: false
       matrix:
