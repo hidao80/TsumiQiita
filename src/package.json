@@ -47,7 +47,7 @@
     "dexie": "^4.4.7",
     "escape-html": "^1.0.3",
     "highlight.js": "^11.13.0",
-    "markdown-it": "^15.1.0",
+    "markdown-it": "^15.2.0",
     "markdown-it-checkbox": "^1.1.0",
     "material-symbols": "^0.51.0",
     "react": "^19.3.1",
