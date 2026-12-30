@@ -25,11 +25,9 @@ jobs:
             args: ''
           - os: ubuntu-latest
             args: ''
-          # macOSはApple Silicon・Intel向けを別々にビルドする
+          # macOSはApple Silicon向けだけをビルドする（Intel向けは配布しない）
           - os: macos-latest
             args: '--target aarch64-apple-darwin'
-          - os: macos-latest
-            args: '--target x86_64-apple-darwin'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     permissions:
@@ -49,7 +47,7 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
         with:
-          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin' || '' }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src/src-tauri
@@ -75,7 +73,7 @@ jobs:
           releaseBody: |
             ## インストール
             - Windows: `TsumiQiita_*_x64-setup.exe`（または `.msi`）
-            - macOS: Apple Silicon は `*_aarch64.dmg`、Intel は `*_x64.dmg`
+            - macOS: `*_aarch64.dmg`（Apple Silicon のみ。Intel 向けは配布していません）
             - Linux: `.AppImage` / `.deb` / `.rpm`
 
             コード署名をしていないため、初回起動時にOSの警告が出ます。

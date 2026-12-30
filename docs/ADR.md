@@ -279,6 +279,8 @@
 
 **Consequences**: 依存の脆弱性とマルウェアをCIで検知できるようになり、ADR-0009のような更新の停滞を防ぎやすくなった。ワークフローは`master`ブランチと`src/`構成を前提にしている。
 
+**Update-001 (2026-12-30, `58b216b`)**: `lint.yml`・`audit.yml`を`test.yml`のジョブに統合し、`build.yml`を削除した。`test.yml`は`lint` / `audit` / `test` / `rust`を並列に実行し、`workflow_call`で`release.yml`からも呼び出せる（[ADR-0025](#adr-0025-タグのpushでtauri-actionが各osのインストーラーをリリースの下書きに添付する)のUpdate-001）。デフォルトブランチの`master`から`main`への変更に合わせ、対象ブランチも`main`にした。PRや`main`へのpushではアプリをビルドしなくなったため、Windows / macOSのビルドやViteの失敗は、手元で`bun run build`を実行しない限りタグのpushまで分からない。`build.yml`を削除したのは、OSごとのビルドがpushやPRのたびに実行するには重く、タイムアウトも起きたため（10:35の判断記録）。なお、直前の失敗（2026-12-29のmacOSのジョブ）は、GitHubの記録ではビルドの時間切れではなく、混雑でmacOSのランナーが約15分割り当てられなかったことによる。`release.yml`もmacOSのランナーを使うため、同じ失敗は起こりうる。
+
 ## ADR-0025: タグのpushでtauri-actionが各OSのインストーラーをリリースの下書きに添付する
 
 - **Status**: Accepted（Supersedes: [ADR-0007](#adr-0007-ビルド配布ツールを-electron-packager-から-electron-builder-に移行)の配布方法）
@@ -289,6 +291,10 @@
 **Decision**: `release.yml`で、`v`なしのバージョンタグ（例: `1.9.0`）のpushを契機に各OSでビルドし、`tauri-apps/tauri-action`でGitHub Releaseの下書きを作ってインストーラーを添付する。タグは`src/package.json`の`version`と一致しなければ失敗させる。
 
 **Consequences**: リリース作業は「バージョンを上げてタグをpushし、下書きを公開する」に単純化された。証明書がないためコード署名・公証はしておらず（macOSはアドホック署名）、初回起動時にOSの警告が出る（リリース本文に手順を記載）。取り消し時の後始末は[ADR-0028](#adr-0028-ciの同時実行と時間切れを制御しdependabotにcooldownを設ける)で追加した。
+
+**Update-001 (2026-12-30, `58b216b`)**: `release.yml`から`test.yml`を呼び出し、`lint` / `audit` / `test` / `rust`がすべて成功したときだけビルドして下書きを作るようにした。`workflow_run`でワークフローをつなぐ構成も検討したが、`github.ref`がタグではなくデフォルトブランチになり、タグと`version`の照合や下書きの作成ができないため採らなかった。この構成でのタグのpushは未実施（未検証）。
+
+**Update-002 (2026-12-30)**: Intel Mac（`x86_64-apple-darwin`）向けのインストーラーの配布をやめ、macOSはApple Silicon（`aarch64-apple-darwin`）のみにした。macOSのランナーが混雑で割り当てられず失敗することがあり（[ADR-0024](#adr-0024-github-actionsでlinttestbuildauditを実行しdependabotで依存を更新する)のUpdate-001）、macOSのジョブを2つから1つに減らして待ちと失敗の機会を減らすため。2.0.3まではIntel版も配布していた。Intel Macの利用者は、新しい版を使うには自分でソースからビルドする必要がある（動作は未検証）。
 
 ## ADR-0026: 脆弱な推移的依存（glob・minimatch）をoverridesで上書きする
 
@@ -332,6 +338,8 @@
 - Dependabotのバージョン更新に`cooldown`を設ける。`bun`は`minimumReleaseAge`より短くならないよう8日、`github-actions`・`cargo`は7日にする。
 
 **Consequences**: 古いPRの実行がCIの枠を使い続けなくなり、masterでは壊れたコミットをCI結果から特定できる。`cleanup`ジョブは、時間切れのジョブの結果が`cancelled`になることを前提にしている（**Speculative**、未検証）。`cooldown`はセキュリティ更新に効かないため、公開から7日未満の修正版へのセキュリティ更新はbunに拒否されうる（7日たってから再実行する）。`timeout-minutes`を付けた理由（暴走したジョブによる実行時間の消費を防ぐ）はコミットにも判断記録にも書かれておらず推測である（**Speculative**）。concurrencyの設定は4つのワークフローに重複しているが、統合は見送った。
+
+**Update-001 (2026-12-30, `58b216b`)**: 見送っていたワークフローの統合を行い（[ADR-0024](#adr-0024-github-actionsでlinttestbuildauditを実行しdependabotで依存を更新する)のUpdate-001）、concurrencyの設定は`test.yml`と`release.yml`の2つになった。取り消しの方針は変えていない（`master`は`main`に読み替える）。呼び出された`test.yml`の`github.workflow`は呼び出し元の名前（`Release`）になるため、グループが呼び出し元と同じだと実行中のリリースが取り消される。`release.yml`はタグ名、`test.yml`は`github.sha`でグループを分けており、どちらかを変えるときは重ならないようにする。
 
 ## ADR-0029: TauriのnpmパッケージとRustクレートのマイナー版を揃え、rust-versionを依存の要件に合わせる
 

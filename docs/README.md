@@ -1,9 +1,6 @@
 # TsumiQiitaとは
 
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg?style=flat)](https://github.com/hidao80/TsumiQiita/blob/HEAD/LICENSE)
-![Lint](https://github.com/hidao80/TsumiQiita/actions/workflows/lint.yml/badge.svg)
-![Audit](https://github.com/hidao80/TsumiQiita/actions/workflows/audit.yml/badge.svg)
-![Build](https://github.com/hidao80/TsumiQiita/actions/workflows/build.yml/badge.svg)
 ![Test](https://github.com/hidao80/TsumiQiita/actions/workflows/test.yml/badge.svg)
 [![Ask DeepWiki](https://img.shields.io/badge/Ask_DeepWiki-007ec6?logo=data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAPoAAAD6AG1e1JrAAACIUlEQVRYw%2B2XP2gUQRTGv7d3JhYWQawkIBaCVWzETos0gmAnVoKNTSoLK0E7EQQrC20sBVFBtLPQRgTBtBaKjYgIQUSxiJq7fT%2BLvCGPJZdNLt4dQj5Y3u7sznzfzLw%2Fs9IO%2FicANiniCujEfWdsQgBLxAbsbraPZcmBfcAt4DNwKQsZNfEUsAB8YRV12LfA6ZHuedg7AO7ed%2Fc%2BUBcbQhbiu%2B6wXIM6EnZWkszMJe2Ke0n6I2la0v51hFeSMLN6OwIK6jJwEBdUYb2MAxRSz6sY4geiahFgLe1Hwq6YWe3us8AN4FQQU4QM64SPY69Xyr43fADgNjAPXHb3peSsD4FDQ0VLEjAHvIhBPS6AHvA1bBO9JPAXcHFbIRtJ5yzwIQZ9CZwAusDJENIkLqsG8DpNyIZJwSUk9wLHgakcesC1JCCjiHm1kYDNOEjptCxpSVK%2F8f73OFLxPLAYM3oCzEX7MXf%2FlJbc%2F8kWpA4HgQdpYI9IWAbeh83whi84cHXL%2B58EPBoQhnmm94EzwE3gZ2p%2FDhzdbhg%2BTaRr01x7ftb4%2FjBwFzjXrCvDpmLW9crVLNeR9CaapoGemb2TdCERW1tNaBNQ8jktwmozqwtpqRNtdWAjARYk39IS12ZWRX7vmJmA71nQZgi36gN7gCvAj5xc3P0jcH7kx7Ik5IC73wsh14GZsZySow5002l4Jr0b6%2Bm4eSyvpAn8lEzsx2QHo8RfUrlN%2BuPq4ksAAAAASUVORK5CYII%3D&labelColor=010101)](https://deepwiki.com/hidao80/TsumiQiita)
 
@@ -28,7 +25,7 @@ bunとRustでビルドします。<wbr>**インストール方法は[INSTALL.md]
 - 最後に編集してから3秒後に自動保存
 - タグをつけて投稿
 - 同一フォルダー内のMarkdownファイルをリストにして常時表示
-- Windows / macOS / Linuxでほぼ同一のUIを提供
+- Windows / macOS / Linuxでほぼ同一のUIを提供（配布するmacOS版はApple Siliconのみ）
 - twitter連携オプション可
 - Qiita team用オプション可
 

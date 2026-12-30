@@ -108,11 +108,11 @@ bun run test:e2e   # デバッグビルドを作り、WebdriverIO + tauri-driver
 - E2Eはデバッグビルドの差し替え（`src-tauri/src/e2e.rs`の環境変数）で、実際のプロファイル・設定ファイル・資格情報ストア・旧版の設定・Qiita・ダイアログ・既定ブラウザに触れない。Qiita APIはテスト内のモックサーバーが応答する。
 - 実際の資格情報ストアへの読み書きは`cargo test -- --ignored`で確認する（別名の項目を作って消す）。
 - WindowsではmsedgedriverがセッションごとにWebView2の保存先（一時ディレクトリ）を指定するため、E2Eでアプリを再起動すると保存内容は引き継がれない。保持の確認はページの再読み込みで行う。
-- ビルド関連の変更は `bun run build` が通ることを確認する。
+- ビルド関連の変更は `bun run build` が通ることを確認する。CIはPRや`main`へのpushではアプリをビルドせず（`test.yml`のlint・audit・test・rustのみ）、タグのpush時に初めてビルドする。
 
 ## リリース
 
 1. `src/package.json` の `version` を上げる（`tauri.conf.json` はこれを参照する）。
 2. 同じバージョンのタグ（`v` は付けない。例: `1.9.0`）をpushする。
-3. `.github/workflows/release.yml`がWindows / macOS（Apple Silicon・Intel）/ Linux向けにビルドし、インストーラーを添付したGitHub Releasesの**下書き**を作る。タグと `version` が違うと失敗する。取り消し（時間切れを含む）で終わると、作りかけの下書きを`cleanup`ジョブが消す（公開済みのリリース・タグ・Rustのキャッシュは消さない）。
+3. `.github/workflows/release.yml`が`test.yml`（lint・audit・test・rust）を呼び出し、すべて成功したらWindows / macOS（Apple Siliconのみ）/ Linux向けにビルドし、インストーラーを添付したGitHub Releasesの**下書き**を作る。タグと `version` が違うと失敗する。取り消し（時間切れを含む）で終わると、作りかけの下書きを`cleanup`ジョブが消す（公開済みのリリース・タグ・Rustのキャッシュは消さない）。
 4. 下書きの内容を確認し、GitHub上で公開する。コード署名はしていない（macOSはアドホック署名のみ）。
