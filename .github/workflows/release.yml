@@ -62,7 +62,7 @@ jobs:
       - run: bun install --frozen-lockfile
         working-directory: src
       # ビルドしてリリース（下書き）を作り、インストーラーを添付する。証明書が無いためコード署名はしない
-      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
+      - uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # action-v1.0.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
