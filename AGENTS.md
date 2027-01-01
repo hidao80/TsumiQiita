@@ -33,6 +33,7 @@ src/            アプリ本体（package.jsonのルート）
     lib/               Rustコマンドの呼び出し（api.ts）・Markdown描画・設定の読み書き（config.ts）・以前の保存先からの移行（Dexie/IndexedDB・旧Electron版）
     css/               スタイル（Tailwindの読み込みを含む）
   shared/              型・Zodスキーマ・記事ヘッダー解析（*.test.ts はbun test）
+  spec/                編集・自動保存・ファイル切替・投稿のQuintモデル（editor.qnt）とテスト（editor_test.qnt）
   e2e/                 WebdriverIOによるE2Eテスト（wdio.conf.ts）
   dist/                画面のビルド出力（gitignore対象）
 docs/           GitHub Pages公開用ドキュメント（README/INSTALL/ADR/LP）
@@ -51,16 +52,19 @@ bun run typecheck  # tscによる型チェック
 bun run lint       # Biomeによるlint/formatチェック（bun run format で自動修正）
 bun test           # ユニットテスト（bunfigで shared/ に限定）
 bun run test:rust  # Rust側の単体テスト（cargo test）
+bun run test:quint # Quintのモデル（spec/）のテストとシミュレーション
 bun run test:e2e   # デバッグビルドを作り、WebdriverIO + tauri-driverでE2Eテスト
 ```
 
 - `src/bunfig.toml` が `.npmrc` の代わり（`ignoreScripts` / `minimumReleaseAge` を設定済み）。
 - ロックファイルは `src/bun.lock` と `src/src-tauri/Cargo.lock`。
 - 画面はViteでバンドルされるため、JSの依存パッケージは`devDependencies`に置く。
-- `package.json`の`overrides`で`glob`（^14.0.2）と`minimatch`（^11.0.1）を上書きしている。E2E用の`@wdio/config` 10.1.0と`mocha` 12.0.3が脆弱な版（GHSA-3g3m-2fjr-6pw4、GHSA-g3hv-75wg-m249）を範囲指定しているため。両パッケージが修正版を範囲に含めたら`overrides`を外す。
+- `package.json`の`overrides`で`glob`（^15.0.5）と`minimatch`（^11.0.1）を上書きしている。E2E用の`@wdio/config` 10.1.0と`mocha` 12.0.3が脆弱な版（GHSA-3g3m-2fjr-6pw4、GHSA-g3hv-75wg-m249、GHSA-ph72-6qx5-m2gq）を範囲指定しているため。両パッケージが修正版を範囲に含めたら`overrides`を外す。
 - `package.json`の`overrides`で`css-what`（^8.1.0）も上書きしている。E2E用の`webdriverio` → `cheerio` 1.2.0 → `cheerio-select` 2.1.0・`css-select` 5.2.2が脆弱な版（GHSA-4x64-245j-54h4、GHSA-2xp8-p559-r942、GHSA-9j36-46c5-8qff）を`^6.1.0`で範囲指定しており、修正版は8.1.0のみのため。8系はESMのみ・Node 20.19.0以上。`cheerio-select`（または`cheerio`）が`css-what@^8.1.0`を範囲に含めたら`overrides`を外す。
 - `package.json`の`overrides`で`domutils`（4.1.2に固定）も上書きし、`src/patches/domutils@4.1.2.patch`（`patchedDependencies`）を当てている。E2E用の`webdriverio` → `cheerio` 1.2.0とその依存（`cheerio-select`・`css-select`・`htmlparser2`）が脆弱な版（GHSA-42h4-gpjh-8xhf、GHSA-67qx-9g9r-35qrなど6件、4.0.2以下）を3系で範囲指定しており、3系の修正版がないため。4系で消えた`isTag`などの再エクスポートをパッチで戻しており、外すと`cheerio`のセレクターが`adapter.isTag is not a function`で失敗する。パッチは版に紐づくため、版を上げるときはパッチも作り直す。`cheerio`とその依存が`domutils@^4.1.0`を範囲に含めたら`overrides`とパッチを外す。
 - `package.json`の`overrides`で`parse5`（^8.1.1）も上書きしている。E2E用の`webdriverio` → `cheerio` 1.2.0とその依存（`parse5-htmlparser2-tree-adapter`・`parse5-parser-stream`）が脆弱な版（GHSA-wp8c-jm64-5g84、8.1.1未満）を7系で範囲指定しているため。これらが`parse5@^8.1.1`を範囲に含めたら`overrides`を外す。
+- `package.json`の`overrides`で`tar`（^8.2.1）も上書きしている。`@informalsystems/quint` 0.35.1が脆弱な版（GHSA-mpg7-vg3p-wc3m、GHSA-mhqm-9wj8-w7r4など多数、8.2.0以下）を7系で範囲指定しているため。8系はNode 22以上。`@informalsystems/quint`が`tar@^8.2.1`を範囲に含めたら`overrides`を外す。
+- `test.yml`の`bun audit`は、GHSA-h4px-73qx-fmc4（tar）・GHSA-w4g8-mp59-hhc3（glob）・GHSA-p9q2-3w37-w9wr（minimatch）を一時的に`--ignore`で除外している。修正版が公開7日未満で`minimumReleaseAge`に拒否されるため。2027-01-03 10:00（JST）以降に`overrides`を`tar`（^8.2.2）・`glob`（^15.0.14）・`minimatch`（^11.0.26）へ上げ、除外を外す。
 - Rustは `cargo fmt` と `cargo clippy --all-targets -- -D warnings` が通ること（CIで確認）。
 
 ## コーディングスタイル
@@ -77,7 +81,7 @@ bun run test:e2e   # デバッグビルドを作り、WebdriverIO + tauri-driver
 
 ## Tauri構成の注意点
 
-- 画面はNode/RustのAPIを直接使わず、`renderer/lib/api.ts`（`invoke`）経由でRustのコマンドを呼ぶ。コマンドは`src-tauri/src/lib.rs`に集約し、引数は必ずRust側でも検証する（.mdのみ・記事idは英数字・トークン必須・未知の項目を拒否など）。画面側のZodスキーマ（`shared/schema.ts`）と`qiita.rs`の`ItemBody`は項目を揃える。
+- 画面はNode/RustのAPIを直接使わず、`renderer/lib/api.ts`（`invoke`）経由でRustのコマンドを呼ぶ。コマンドは`src-tauri/src/lib.rs`に集約し、引数は必ずRust側でも検証する（.mdのみ・記事idは英数字・トークン必須・未知の項目を拒否など）。画面側のZodスキーマ（`shared/schema.ts`）と`qiita.rs`の`ItemBody`は項目を揃える。コマンドの戻り値は`renderer/lib/api.ts`でZodスキーマにより検証するため、Rust側の戻り値の形を変えたら`shared/schema.ts`も揃える。
 - 設定は`~/.config/TsumiQiita/config.json`（全OS共通。Windowsは`%USERPROFILE%\.config\TsumiQiita`）にRust側で保存する。キーは`config.rs`の`KEYS`と`SettingKeySchema`で揃え、未知のキーは書き込みを拒否する。APIトークン（`TOKEN`）だけは設定ファイルに書かず、OSの資格情報ストア（サービス名 `io.github.hidao80.tsumiqiita`）に保存する。画面からは`config.get`/`config.set`でどちらも同じように扱う。
 - 以前の保存先だったIndexedDB（Dexie）の設定は、設定ファイルがないときだけ設定ファイル・資格情報ストアへ移し、移し終えたらIndexedDB側を消す（`renderer/lib/legacy.ts`の`migrateIndexedDbSettings`）。
 - **`identifier`（`io.github.hidao80.tsumiqiita`）とアプリのURL（オリジン）を変えないこと。** WebViewの保存先・IndexedDBのオリジン・資格情報ストアのサービス名が変わり、移行前の設定やトークンを読めなくなる。
@@ -101,6 +105,7 @@ bun run test:e2e   # デバッグビルドを作り、WebdriverIO + tauri-driver
 ## 変更時の確認
 
 - UI/画面を変更したら `bun run test:e2e` を実行し、必要に応じて `bun run dev` で実機確認する。
+- `App.tsx`の編集・保存・ファイル切替・投稿の流れ（`await`の位置、`exclusive`・`pending`・`posting`の扱い）を変更したら、`spec/editor.qnt`も揃えて `bun run test:quint` を実行する。Rust製の評価器を実行時にGitHubからダウンロードさせないため、`--backend typescript`を指定している。
 - E2E（Windows / Linuxのみ。macOSはWebDriver非対応）には次が必要:
   - `cargo install tauri-driver --version "^2" --locked`
   - Windows: WebView2と同じ版の `msedgedriver.exe`。PATHに置くか、環境変数 `TSUMIQIITA_MSEDGEDRIVER` でパスを指定する。WebView2は自動更新されるため、版がずれたら <https://msedgedriver.microsoft.com/{版}/edgedriver_win64.zip> から取り直す（版は `C:\Program Files (x86)\Microsoft\EdgeWebView\Application` のフォルダー名）。
@@ -108,11 +113,11 @@ bun run test:e2e   # デバッグビルドを作り、WebdriverIO + tauri-driver
 - E2Eはデバッグビルドの差し替え（`src-tauri/src/e2e.rs`の環境変数）で、実際のプロファイル・設定ファイル・資格情報ストア・旧版の設定・Qiita・ダイアログ・既定ブラウザに触れない。Qiita APIはテスト内のモックサーバーが応答する。
 - 実際の資格情報ストアへの読み書きは`cargo test -- --ignored`で確認する（別名の項目を作って消す）。
 - WindowsではmsedgedriverがセッションごとにWebView2の保存先（一時ディレクトリ）を指定するため、E2Eでアプリを再起動すると保存内容は引き継がれない。保持の確認はページの再読み込みで行う。
-- ビルド関連の変更は `bun run build` が通ることを確認する。CIはPRや`main`へのpushではアプリをビルドせず（`test.yml`のlint・audit・test・rustのみ）、タグのpush時に初めてビルドする。
+- ビルド関連の変更は `bun run build` が通ることを確認する。CIはPRや`main`へのpushではアプリをビルドせず（`test.yml`のlint・audit・test・quint・rustのみ）、タグのpush時に初めてビルドする。
 
 ## リリース
 
 1. `src/package.json` の `version` を上げる（`tauri.conf.json` はこれを参照する）。
 2. 同じバージョンのタグ（`v` は付けない。例: `1.9.0`）をpushする。
-3. `.github/workflows/release.yml`が`test.yml`（lint・audit・test・rust）を呼び出し、すべて成功したらWindows / macOS（Apple Siliconのみ）/ Linux向けにビルドし、インストーラーを添付したGitHub Releasesの**下書き**を作る。タグと `version` が違うと失敗する。取り消し（時間切れを含む）で終わると、作りかけの下書きを`cleanup`ジョブが消す（公開済みのリリース・タグ・Rustのキャッシュは消さない）。
+3. `.github/workflows/release.yml`が`test.yml`（lint・audit・test・quint・rust）を呼び出し、すべて成功したらWindows / macOS（Apple Siliconのみ）/ Linux向けにビルドし、インストーラーを添付したGitHub Releasesの**下書き**を作る。タグと `version` が違うと失敗する。取り消し（時間切れを含む）で終わると、作りかけの下書きを`cleanup`ジョブが消す（公開済みのリリース・タグ・Rustのキャッシュは消さない）。
 4. 下書きの内容を確認し、GitHub上で公開する。コード署名はしていない（macOSはアドホック署名のみ）。
