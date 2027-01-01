@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { chmodSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { $, $$, browser, expect } from '@wdio/globals';
@@ -148,6 +148,30 @@ describe('TsumiQiita（Tauri）', () => {
     expect(readFileSync(dataFile('b.md'), 'utf-8')).toBe('# B file\n');
   });
 
+  it('保存に失敗した編集は、ファイルを切り替えても失われず、後で保存される', async () => {
+    const openFile = async (id: string, expected: string) => {
+      await label(id).click();
+      await browser.waitUntil(async () => (await $('#tsumiqiita-editor').getValue()) === expected, {
+        timeoutMsg: `${id} が開かれませんでした`,
+      });
+    };
+    const saved = `${ARTICLE}追記\tXZ`;
+    await openFile('a_md', saved);
+    chmodSync(dataFile('a.md'), 0o444);
+    try {
+      await typeAtEnd('W');
+      await openFile('b_md', '# B file\n');
+      expect(await messageText()).toBe('保存に失敗しました');
+      await closeMessage();
+      expect(readFileSync(dataFile('a.md'), 'utf-8')).toBe(saved);
+      await openFile('a_md', `${saved}W`);
+    } finally {
+      chmodSync(dataFile('a.md'), 0o644);
+    }
+    await openFile('b_md', '# B file\n');
+    expect(readFileSync(dataFile('a.md'), 'utf-8')).toBe(`${saved}W`);
+  });
+
   it('トークンの確認と投稿前の検証メッセージを表示する（Qiitaはモック）', async () => {
     // トークンを空にして保存すると未設定になる
     await openMenu();
@@ -186,10 +210,18 @@ describe('TsumiQiita（Tauri）', () => {
     await openMenu();
 
     queueResponses({ status: 201, body: { id: itemId, url } });
-    await label('post').click();
-    expect(await messageText()).toBe(`投稿しました！\n${url}`);
+    // 続けて2回押しても、投稿は1回だけ行う
+    await browser.execute(() => {
+      const button = document.getElementById('post');
+      button?.click();
+      button?.click();
+    });
+    await browser.waitUntil(async () => (await messageText()) === `投稿しました！\n${url}`, {
+      timeoutMsg: '投稿が完了しませんでした',
+    });
     await closeMessage();
-    const [created] = takeRequests();
+    const [created, ...duplicated] = takeRequests();
+    expect(duplicated).toEqual([]);
     expect(created).toMatchObject({
       url: '/api/v2/items',
       method: 'POST',

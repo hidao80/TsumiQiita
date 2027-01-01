@@ -81,8 +81,12 @@ export function App() {
   const tokenDialogRef = useRef<HTMLDialogElement>(null);
   const msgDialogRef = useRef<HTMLDialogElement>(null);
   const saveTimer = useRef<number | undefined>(undefined);
-  // 未保存の内容と保存先。ファイル切替時も元のファイルへ書き込むために保持する
-  const pending = useRef<{ path: string; text: string } | undefined>(undefined);
+  // 未保存の内容（保存先のパスごと）。ファイル切替時も元のファイルへ書き込むため、保存に成功するまで保持する
+  const pending = useRef(new Map<string, string>());
+  // ファイルの読み書きを伴う処理の順番待ち（exclusive を参照）
+  const fileQueue = useRef<Promise<unknown>>(Promise.resolve());
+  // 投稿中か。二重投稿を防ぐ
+  const posting = useRef(false);
   // 非同期処理の完了時点で開いているファイルを知るための参照
   const currentFileRef = useRef<string | undefined>(undefined);
 
@@ -93,18 +97,31 @@ export function App() {
     msgDialogRef.current?.showModal();
   }, []);
 
+  // ファイルの読み書きを伴う処理を1つずつ実行し、互いの途中に割り込ませない（入れ子にすると止まる）
+  const exclusive = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
+    const run = fileQueue.current.then(task);
+    fileQueue.current = run.catch(() => undefined);
+    return run;
+  }, []);
+
+  /** 未保存の内容を書き込み、失敗したファイルのパスを返す。exclusive の中で呼ぶ */
   const flush = useCallback(async () => {
     window.clearTimeout(saveTimer.current);
-    const p = pending.current;
-    if (!p) return;
-    pending.current = undefined;
-    try {
-      await api.writeFile(p.path, p.text);
-    } catch {
-      showMessage('保存に失敗しました');
-      return;
+    const failed: string[] = [];
+    for (const [path, saving] of [...pending.current]) {
+      try {
+        await api.writeFile(path, saving);
+      } catch {
+        failed.push(path);
+        // 表示していないファイルは、保存のたびに再試行するため知らせない
+        if (path === currentFileRef.current) showMessage('保存に失敗しました');
+        continue;
+      }
+      // 書き込み中に編集が続いていれば、未保存のまま残す
+      if (pending.current.get(path) === saving) pending.current.delete(path);
     }
-    if (!pending.current) setDirty(false);
+    setDirty(pending.current.size > 0);
+    return failed;
   }, [showMessage]);
 
   const refreshFiles = useCallback(async (dir: string | undefined) => {
@@ -113,18 +130,21 @@ export function App() {
   }, []);
 
   const openMarkdownFile = useCallback(
-    async (path: string) => {
-      await flush();
-      try {
-        setText(await api.readFile(path));
-      } catch {
-        return;
-      }
-      setCurrentFile(path);
-      currentFileRef.current = path;
-      await config.set('CURRENT_FILE', path);
-    },
-    [flush],
+    (path: string) =>
+      exclusive(async () => {
+        await flush();
+        try {
+          const saved = await api.readFile(path);
+          // 保存できていない編集があれば、ディスクの内容より優先する
+          setText(pending.current.get(path) ?? saved);
+        } catch {
+          return;
+        }
+        setCurrentFile(path);
+        currentFileRef.current = path;
+        await config.set('CURRENT_FILE', path);
+      }),
+    [exclusive, flush],
   );
 
   // 起動時に前回のフォルダ・ファイル・トークンを復元する
@@ -147,10 +167,10 @@ export function App() {
   const onEdit = (value: string) => {
     setText(value);
     if (!currentFile) return;
-    pending.current = { path: currentFile, text: value };
+    pending.current.set(currentFile, value);
     setDirty(true);
     window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(() => void flush(), WRITE_INTERVAL);
+    saveTimer.current = window.setTimeout(() => void exclusive(flush), WRITE_INTERVAL);
   };
 
   // Tabキーでフォーカス移動せずタブ文字を入力する
@@ -219,19 +239,37 @@ export function App() {
   };
 
   // 新規投稿で払い出された記事idを、投稿したファイルの記事ヘッダに書き込む
-  const writeBackItemId = async (path: string, itemId: string) => {
-    if (currentFileRef.current === path && editorRef.current) {
-      // 投稿中に編集が続いていても、最新の編集内容に対してidを追記して保存する
-      const latest = setItemId(editorRef.current.value, itemId);
-      setText(latest);
-      pending.current = { path, text: latest };
-      await flush();
-    } else {
-      await api.writeFile(path, setItemId(await api.readFile(path), itemId));
+  const writeBackItemId = (path: string, itemId: string) =>
+    exclusive(async () => {
+      let latest: string;
+      if (currentFileRef.current === path && editorRef.current) {
+        // 投稿中に編集が続いていても、最新の編集内容に対してidを追記して保存する
+        latest = setItemId(editorRef.current.value, itemId);
+        setText(latest);
+      } else {
+        latest = setItemId(pending.current.get(path) ?? (await api.readFile(path)), itemId);
+      }
+      pending.current.set(path, latest);
+      if ((await flush()).includes(path)) throw new Error('保存に失敗しました');
+    });
+
+  const post = async () => {
+    if (posting.current) {
+      showMessage('投稿中です。完了してからもう一度お試しください');
+      return;
+    }
+    posting.current = true;
+    try {
+      await postCurrentFile();
+    } catch {
+      // 投稿の完了後に失敗した場合もあるため、二重投稿しないよう確認を促す
+      showMessage('投稿の処理中にエラーが発生しました。Qiitaに投稿されていないか確認してから、もう一度お試しください');
+    } finally {
+      posting.current = false;
     }
   };
 
-  const post = async () => {
+  const postCurrentFile = async () => {
     const token = await config.get('TOKEN').catch(() => undefined);
     if (token === undefined) {
       showMessage('トークンがセットされていません');
@@ -244,8 +282,14 @@ export function App() {
 
     // 投稿はディスク上のファイル内容から行う（未保存分は先に保存する）
     const postedPath = currentFile;
-    await flush();
-    const { id, ignorePublish, item: body } = parseArticle(await api.readFile(postedPath));
+    const saved = await exclusive(async () =>
+      (await flush()).includes(postedPath) ? undefined : await api.readFile(postedPath),
+    );
+    if (saved === undefined) {
+      showMessage('保存に失敗したため、投稿を中止しました');
+      return;
+    }
+    const { id, ignorePublish, item: body } = parseArticle(saved);
     if (ignorePublish) {
       showMessage('ignorePublish: true の記事は投稿しません');
       return;
