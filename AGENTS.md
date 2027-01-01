@@ -50,6 +50,8 @@ bun run dev        # Vite開発サーバー（HMR、ポート1420）＋Tauriア�
 bun run build      # 本番ビルド＋インストーラー作成（src-tauri/target/release/bundle/）
 bun run typecheck  # tscによる型チェック
 bun run lint       # Biomeによるlint/formatチェック（bun run format で自動修正）
+bun run lint:jscpd # jscpdによる重複コードの検出
+bun run lint:knip  # knipによる未使用の依存・export・ファイルの検出
 bun test           # ユニットテスト（bunfigで shared/ に限定）
 bun run test:rust  # Rust側の単体テスト（cargo test）
 bun run test:quint # Quintのモデル（spec/）のテストとシミュレーション
@@ -69,7 +71,7 @@ bun run test:e2e   # デバッグビルドを作り、WebdriverIO + tauri-driver
 
 ## コーディングスタイル
 
-- TypeScript（strict）。`bun run typecheck`と`bun run lint`が通ること。
+- TypeScript（strict）。`bun run typecheck`と`bun run lint`・`bun run lint:jscpd`・`bun run lint:knip`が通ること。
 - 書式はBiome（`src/biome.json`：シングルクォート・セミコロンあり・幅120）に従う。ルールの無効化は理由付きの`biome-ignore`で局所的に行う。
 - Tailwindはpreflight無しで読み込んでいる（プレビューの見た目を保つため）。`tsumiqiita.css`のレイヤー外ルールはユーティリティより優先されるため、同じ要素・同じプロパティを両方で指定しないこと。
 - テーマ（ライト/ダーク）はメニューのトグルで切り替え、設定 `THEME` に保存する（未設定時はOSの設定）。`<html data-theme>` と `color-scheme` で切り替えるため、色はハードコードせず `tsumiqiita.css` の `--tq-*` 変数か `Canvas`/`CanvasText` 等のシステムカラーを使う。

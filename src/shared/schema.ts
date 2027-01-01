@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Qiita投稿APIに送るタグ */
-export const QiitaTagSchema = z.object({
+const QiitaTagSchema = z.object({
   name: z.string(),
   versions: z.array(z.string()).optional(),
 });
@@ -32,14 +32,7 @@ export const QiitaItemBodySchema = z
 export const QiitaItemIdSchema = z.string().regex(/^[0-9a-zA-Z]+$/, '記事のidの形式が正しくありません');
 
 /** 設定のキー（旧版のlocalStorageキー tsumiqiita_<KEY> と対応） */
-export const SettingKeySchema = z.enum([
-  'TOKEN',
-  'TARGET_DIR',
-  'CURRENT_FILE',
-  'VIEW_MODE',
-  'THEME',
-  'LEGACY_MIGRATED',
-]);
+const SettingKeySchema = z.enum(['TOKEN', 'TARGET_DIR', 'CURRENT_FILE', 'VIEW_MODE', 'THEME', 'LEGACY_MIGRATED']);
 
 /** 画面のテーマ */
 export const ThemeSchema = z.enum(['light', 'dark']);
@@ -54,7 +47,7 @@ export const SettingSchema = z.object({
 });
 
 /** Qiita APIのエラー内容（レスポンスの message / type） */
-export const ApiErrorSchema = z.object({
+const ApiErrorSchema = z.object({
   status: z.number(),
   message: z.string().optional(),
   type: z.string().optional(),
