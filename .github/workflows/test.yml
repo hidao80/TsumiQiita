@@ -42,7 +42,8 @@ jobs:
       - uses: flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd # v1.4.0
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - run: bun install --frozen-lockfile
-      - run: bun audit
+      # 修正版（tar 8.2.2・glob 15.0.14・minimatch 11.0.25）が公開7日未満で入れられないため、一時的に除外する。2027-01-03 10:00（JST）以降に版を上げて外す
+      - run: bun audit --ignore=GHSA-h4px-73qx-fmc4 --ignore=GHSA-w4g8-mp59-hhc3 --ignore=GHSA-p9q2-3w37-w9wr
 
   test:
     runs-on: ubuntu-slim

@@ -14,6 +14,7 @@
     "test": "bun test",
     "test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "test:quint": "quint test spec/editor_test.qnt --backend typescript && quint run spec/editor.qnt --backend typescript --verbosity 1",
     "test:e2e": "wdio run wdio.conf.ts"
   },
   "repository": {
@@ -29,6 +30,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
     "@fontsource/noto-sans-jp": "^5.3.2",
+    "@informalsystems/quint": "^0.35.1",
     "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/cli": "^2.13.1",
@@ -47,22 +49,25 @@
     "dexie": "^4.4.7",
     "escape-html": "^1.0.3",
     "highlight.js": "^11.13.0",
-    "markdown-it": "^15.2.0",
+    "jscpd": "^5.4.4",
+    "knip": "^6.58.0",
+    "markdown-it": "^15.2.1",
     "markdown-it-checkbox": "^1.1.0",
     "material-symbols": "^0.51.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "zod": "^4.6.7"
   },
   "overrides": {
     "css-what": "^8.1.0",
     "domutils": "4.1.2",
-    "glob": "^14.0.2",
+    "glob": "^15.0.5",
     "minimatch": "^11.0.1",
-    "parse5": "^8.1.1"
+    "parse5": "^8.1.1",
+    "tar": "^8.2.1"
   },
   "patchedDependencies": {
     "domutils@4.1.2": "patches/domutils@4.1.2.patch"
