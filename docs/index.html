@@ -164,12 +164,12 @@
         </h3>
         <p>
           <template type="language-group">
-            <span language="en">Post the selected file with a chosen status, including limited-share posts. The article ID is written back to the header, so re-posting updates the same article.</span>
-            <span language="ja">選択したファイルを状態指定で投稿。限定共有投稿にも対応。投稿後は記事IDがヘッダーに書き込まれ、再投稿で同じ記事を更新できます。</span>
-            <span language="zh">按指定状态发布所选文件，支持限定共享发布。发布后文章 ID 会写回头部，再次发布即可更新同一篇文章。</span>
-            <span language="es">Publica el archivo seleccionado con el estado elegido, incluidas publicaciones de acceso limitado. El ID del artículo se escribe en la cabecera, así que volver a publicar actualiza el mismo artículo.</span>
-            <span language="ru">Публикуйте выбранный файл с нужным статусом, включая записи с ограниченным доступом. ID статьи записывается в заголовок, поэтому повторная публикация обновляет ту же статью.</span>
-            <span language="de">Veröffentlichen Sie die ausgewählte Datei mit dem gewünschten Status, auch als Beitrag mit eingeschränkter Freigabe. Die Artikel-ID wird in den Header zurückgeschrieben, sodass eine erneute Veröffentlichung denselben Artikel aktualisiert.</span>
+            <span language="en">Post the selected file with a chosen status, including limited-share posts. The article ID is written back to the header, so re-posting updates the same article. While a post is in progress, a second one is not started.</span>
+            <span language="ja">選択したファイルを状態指定で投稿。限定共有投稿にも対応。投稿後は記事IDがヘッダーに書き込まれ、再投稿で同じ記事を更新できます。投稿中は、次の投稿を受け付けません。</span>
+            <span language="zh">按指定状态发布所选文件，支持限定共享发布。发布后文章 ID 会写回头部，再次发布即可更新同一篇文章。发布进行中不会开始新的发布。</span>
+            <span language="es">Publica el archivo seleccionado con el estado elegido, incluidas publicaciones de acceso limitado. El ID del artículo se escribe en la cabecera, así que volver a publicar actualiza el mismo artículo. Mientras hay una publicación en curso, no se inicia otra.</span>
+            <span language="ru">Публикуйте выбранный файл с нужным статусом, включая записи с ограниченным доступом. ID статьи записывается в заголовок, поэтому повторная публикация обновляет ту же статью. Пока идёт публикация, новая не начинается.</span>
+            <span language="de">Veröffentlichen Sie die ausgewählte Datei mit dem gewünschten Status, auch als Beitrag mit eingeschränkter Freigabe. Die Artikel-ID wird in den Header zurückgeschrieben, sodass eine erneute Veröffentlichung denselben Artikel aktualisiert. Während einer laufenden Veröffentlichung wird keine weitere gestartet.</span>
           </template>
         </p>
       </article>
@@ -210,12 +210,12 @@
         </h3>
         <p>
           <template type="language-group">
-            <span language="en">Open any Markdown file or create a new one; all Markdown files in the folder stay listed. Saves automatically 3 seconds after your last edit.</span>
-            <span language="ja">任意のMarkdownファイルを開く・新規作成でき、同一フォルダー内のMarkdownを常時リスト表示。最後の編集から3秒後に自動保存。</span>
-            <span language="zh">可打开任意 Markdown 文件或新建文件，同一文件夹内的 Markdown 文件始终列出。最后编辑 3 秒后自动保存。</span>
-            <span language="es">Abre cualquier archivo Markdown o crea uno nuevo; los archivos Markdown de la carpeta se listan siempre. Se guarda automáticamente 3 segundos después de tu última edición.</span>
-            <span language="ru">Открывайте любой файл Markdown или создавайте новый; все файлы Markdown из папки остаются в списке. Автосохранение через 3 секунды после последнего изменения.</span>
-            <span language="de">Öffnen Sie beliebige Markdown-Dateien oder erstellen Sie neue; alle Markdown-Dateien im Ordner bleiben aufgelistet. Es wird 3 Sekunden nach der letzten Änderung automatisch gespeichert.</span>
+            <span language="en">Open any Markdown file or create a new one; all Markdown files in the folder stay listed. Saves automatically 3 seconds after your last edit. If saving fails, your edits are kept until you close the app and saving is retried.</span>
+            <span language="ja">任意のMarkdownファイルを開く・新規作成でき、同一フォルダー内のMarkdownを常時リスト表示。最後の編集から3秒後に自動保存。保存に失敗した編集は、アプリを終了するまで保持し、保存をやり直します。</span>
+            <span language="zh">可打开任意 Markdown 文件或新建文件，同一文件夹内的 Markdown 文件始终列出。最后编辑 3 秒后自动保存。如果保存失败，编辑内容会保留到应用关闭为止，并重新尝试保存。</span>
+            <span language="es">Abre cualquier archivo Markdown o crea uno nuevo; los archivos Markdown de la carpeta se listan siempre. Se guarda automáticamente 3 segundos después de tu última edición. Si falla el guardado, tus cambios se conservan hasta que cierres la aplicación y se vuelve a intentar.</span>
+            <span language="ru">Открывайте любой файл Markdown или создавайте новый; все файлы Markdown из папки остаются в списке. Автосохранение через 3 секунды после последнего изменения. Если сохранить не удалось, правки хранятся до закрытия приложения, а сохранение повторяется.</span>
+            <span language="de">Öffnen Sie beliebige Markdown-Dateien oder erstellen Sie neue; alle Markdown-Dateien im Ordner bleiben aufgelistet. Es wird 3 Sekunden nach der letzten Änderung automatisch gespeichert. Schlägt das Speichern fehl, bleiben Ihre Änderungen bis zum Beenden der App erhalten und das Speichern wird erneut versucht.</span>
           </template>
         </p>
       </article>
@@ -837,6 +837,7 @@ slide: false
       <li>Bun</li>
       <li>Biome</li>
       <li>WebdriverIO + tauri-driver E2E</li>
+      <li>Quint</li>
       <li>MIT License</li>
     </ul>
   </section>

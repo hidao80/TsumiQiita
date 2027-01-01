@@ -15,14 +15,14 @@ bunとRustでビルドします。<wbr>**インストール方法は[INSTALL.md]
 
 ## 主な機能
 
-- 選択したファイルをQiitaに状態を指定して投稿（限定公開投稿可）
+- 選択したファイルをQiitaに状態を指定して投稿（限定公開投稿可）。投稿中は、次の投稿を受け付けません
 - 選択したMarkdownファイルをプレビュー
 - PCのストレージから任意のMarkdownファイルを開く
 - 新規Markdownファイルの作成
 - Markdownで編集
 - リアルタイムプレビュー
 - Qiitaの[ノート記法（Note - 補足説明）](https://qiita.com/Qiita/items/c686397e4a0f4f11683d)（`:::note info` / `:::note warn` / `:::note alert`）をプレビューに表示
-- 最後に編集してから3秒後に自動保存
+- 最後に編集してから3秒後に自動保存。保存に失敗した編集は、アプリを終了するまで保持し、保存をやり直します
 - タグをつけて投稿
 - 同一フォルダー内のMarkdownファイルをリストにして常時表示
 - Windows / macOS / Linuxでほぼ同一のUIを提供（配布するmacOS版はApple Siliconのみ）
