@@ -53,9 +53,51 @@ export const SettingSchema = z.object({
   value: z.string().min(1),
 });
 
+/** Qiita APIのエラー内容（レスポンスの message / type） */
+export const ApiErrorSchema = z.object({
+  status: z.number(),
+  message: z.string().optional(),
+  type: z.string().optional(),
+});
+
+const ApiFailureSchema = ApiErrorSchema.extend({ ok: z.literal(false) });
+const NetworkErrorSchema = z.object({ networkError: z.literal(true) });
+
+/** Qiita投稿結果。networkErrorは通信自体が失敗した場合。id/urlはレスポンスが想定外の形式なら省略 */
+export const PostResultSchema = z.union([
+  z.object({ ok: z.literal(true), status: z.number(), id: z.string().optional(), url: z.string().optional() }),
+  ApiFailureSchema,
+  NetworkErrorSchema,
+]);
+
+/** トークン確認結果 */
+export const VerifyTokenResultSchema = z.union([
+  z.object({ ok: z.literal(true), userId: z.string() }),
+  ApiFailureSchema,
+  NetworkErrorSchema,
+]);
+
+/** 旧Electron版の設定の読み出し結果 */
+export const LegacySettingsResultSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('absent') }),
+  z.object({ status: z.literal('found'), values: z.record(z.string(), z.string()) }),
+]);
+
+/** フォルダ内のMarkdownファイル */
+export const MarkdownFileSchema = z.object({ name: z.string(), path: z.string() });
+
+/** 設定ファイルの内容（未設定のキーは無い） */
+export const ConfigSchema = z.partialRecord(SettingKeySchema, z.string());
+
 export type QiitaTag = z.infer<typeof QiitaTagSchema>;
 export type QiitaItemBody = z.infer<typeof QiitaItemBodySchema>;
 export type SettingKey = z.infer<typeof SettingKeySchema>;
 export type Setting = z.infer<typeof SettingSchema>;
 export type ViewMode = z.infer<typeof ViewModeSchema>;
 export type Theme = z.infer<typeof ThemeSchema>;
+export type ApiError = z.infer<typeof ApiErrorSchema>;
+export type PostResult = z.infer<typeof PostResultSchema>;
+export type VerifyTokenResult = z.infer<typeof VerifyTokenResultSchema>;
+export type LegacySettingsResult = z.infer<typeof LegacySettingsResultSchema>;
+export type MarkdownFile = z.infer<typeof MarkdownFileSchema>;
+export type Config = z.infer<typeof ConfigSchema>;
